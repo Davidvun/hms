@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Upload Lab Result{% endblock %}
+{% block page_title %}Upload Lab Result{% endblock %}
+{% block page_subtitle %}{{ lab.test_name }} — {{ lab.visit.patient.full_name }}{% endblock %}
+{% block content %}
+<div class="max-w-2xl">
+<div class="card">
+  <div class="bg-slate-50 rounded-xl p-4 mb-5 border border-slate-200 text-sm">
+    <div class="grid grid-cols-2 gap-3">
+      <div><span class="text-slate-500">Test:</span> <span class="font-semibold">{{ lab.test_name }}</span></div>
+      <div><span class="text-slate-500">Patient:</span> <span class="font-medium">{{ lab.visit.patient.full_name }}</span></div>
+      <div><span class="text-slate-500">Urgency:</span> <span class="badge {% if lab.urgency == 'stat' %}badge-red{% elif lab.urgency == 'urgent' %}badge-yellow{% else %}badge-gray{% endif %}">{{ lab.urgency|upper }}</span></div>
+    </div>
+  </div>
+  <form method="post" enctype="multipart/form-data" class="space-y-5">
+    {% csrf_token %}
+    <div><label class="form-label">Result Text <span class="text-red-500">*</span></label><textarea name="result_text" required class="form-input" rows="5" placeholder="Enter lab results..."></textarea></div>
+    <div><label class="form-label">Reference Range</label><textarea name="reference_range" class="form-input" rows="2" placeholder="Normal ranges for comparison"></textarea></div>
+    <div><label class="form-label">Interpretation</label><textarea name="interpretation" class="form-input" rows="2" placeholder="Your interpretation of the results"></textarea></div>
+    <div><label class="form-label">Attach File (optional)</label><input type="file" name="result_file" class="form-input" /></div>
+    <div class="flex gap-3 pt-2">
+      <button type="submit" class="btn-primary">Submit Result</button>
+      <a href="{% url 'lab_queue' %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+</div>
+{% endblock %}

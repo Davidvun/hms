@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Create Payment{% endblock %}
+{% block page_title %}Create Payment{% endblock %}
+{% block page_subtitle %}{{ visit.patient.full_name }} — {{ visit.patient.patient_id }}{% endblock %}
+{% block content %}
+<div class="max-w-lg">
+{% if visit.patient.insurance %}
+<div class="card mb-4 bg-blue-50 border-blue-200">
+  <div class="text-sm text-blue-700">
+    <strong>Insurance:</strong> {{ visit.patient.insurance.name }} — Patient pays <strong>{{ visit.patient.insurance.coverage_percentage }}%</strong>, insurance covers the rest.
+  </div>
+</div>
+{% endif %}
+<div class="card">
+  <form method="post" class="space-y-5">
+    {% csrf_token %}
+    <div><label class="form-label">Payment Type</label>
+      <select name="payment_type" required class="form-input">
+        {% for val, label in payment_types %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label class="form-label">Payment Method</label>
+      <select name="payment_method" required class="form-input">
+        {% for val, label in payment_methods %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label class="form-label">Total Amount (RWF)</label><input type="number" name="total_amount" required min="0" step="0.01" class="form-input" placeholder="0.00" /></div>
+    <div><label class="form-label">Notes</label><textarea name="notes" class="form-input" rows="2"></textarea></div>
+    <div class="flex gap-3 pt-2">
+      <button type="submit" class="btn-primary">Create Payment</button>
+      <a href="{% url 'patient_detail' pk=visit.patient.pk %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+</div>
+{% endblock %}

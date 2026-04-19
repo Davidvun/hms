@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Request Lab Test{% endblock %}
+{% block page_title %}Request Lab Test{% endblock %}
+{% block page_subtitle %}{{ visit.patient.full_name }} — {{ visit.patient.patient_id }}{% endblock %}
+{% block content %}
+<div class="max-w-lg">
+<div class="card">
+  <form method="post" class="space-y-5">
+    {% csrf_token %}
+    <div><label class="form-label">Test Name <span class="text-red-500">*</span></label><input name="test_name" required class="form-input" placeholder="e.g. Complete Blood Count, Malaria RDT" /></div>
+    <div><label class="form-label">Test Description</label><textarea name="test_description" class="form-input" rows="2"></textarea></div>
+    <div><label class="form-label">Urgency</label>
+      <select name="urgency" class="form-input">
+        <option value="routine">Routine</option>
+        <option value="urgent">Urgent</option>
+        <option value="stat">STAT (Immediate)</option>
+      </select>
+    </div>
+    <div class="flex gap-3 pt-2">
+      <button type="submit" class="btn-primary">Request Test</button>
+      <a href="{% url 'visit_detail' pk=visit.pk %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+</div>
+{% endblock %}

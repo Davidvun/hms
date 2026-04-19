@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Lab Queue{% endblock %}
+{% block page_title %}Lab Test Queue{% endblock %}
+{% block content %}
+<div class="card">
+  <table class="w-full text-sm">
+    <thead><tr class="text-left text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100">
+      <th class="pb-3 pr-4">Test</th><th class="pb-3 pr-4">Patient</th><th class="pb-3 pr-4">Requested By</th><th class="pb-3 pr-4">Urgency</th><th class="pb-3 pr-4">Status</th><th class="pb-3">Action</th>
+    </tr></thead>
+    <tbody>
+      {% for lab in labs %}
+      <tr class="table-row">
+        <td class="py-3 pr-4 font-semibold text-slate-800">{{ lab.test_name }}</td>
+        <td class="py-3 pr-4 text-slate-600">{{ lab.visit.patient.full_name }}<div class="font-mono text-xs text-blue-600">{{ lab.visit.patient.patient_id }}</div></td>
+        <td class="py-3 pr-4 text-slate-500">Dr. {{ lab.requested_by.get_full_name }}</td>
+        <td class="py-3 pr-4"><span class="badge {% if lab.urgency == 'stat' %}badge-red{% elif lab.urgency == 'urgent' %}badge-yellow{% else %}badge-gray{% endif %}">{{ lab.urgency|upper }}</span></td>
+        <td class="py-3 pr-4"><span class="badge badge-blue">{{ lab.get_status_display }}</span></td>
+        <td class="py-3"><a href="{% url 'lab_result_upload' lab_pk=lab.pk %}" class="btn-primary text-xs py-1.5">Upload Result</a></td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="py-8 text-center text-slate-400">No pending lab tests</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

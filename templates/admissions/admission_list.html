@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Admissions{% endblock %}
+{% block page_title %}Ward — Current Admissions{% endblock %}
+{% block content %}
+<div class="card">
+  <table class="w-full text-sm">
+    <thead><tr class="text-left text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100">
+      <th class="pb-3 pr-4">Patient</th><th class="pb-3 pr-4">Ward</th><th class="pb-3 pr-4">Bed</th><th class="pb-3 pr-4">Doctor</th><th class="pb-3 pr-4">Admitted</th><th class="pb-3">Days</th>
+    </tr></thead>
+    <tbody>
+      {% for adm in admissions %}
+      <tr class="table-row">
+        <td class="py-3 pr-4"><div class="font-semibold text-slate-800">{{ adm.visit.patient.full_name }}</div><div class="font-mono text-xs text-blue-600">{{ adm.visit.patient.patient_id }}</div></td>
+        <td class="py-3 pr-4 font-medium text-slate-700">{{ adm.ward }}</td>
+        <td class="py-3 pr-4 font-mono">{{ adm.bed_number }}</td>
+        <td class="py-3 pr-4 text-slate-500">Dr. {{ adm.visit.doctor.get_full_name }}</td>
+        <td class="py-3 pr-4 text-slate-500">{{ adm.admission_date|date:"M d, Y H:i" }}</td>
+        <td class="py-3"><span class="badge badge-blue">{{ adm.days_admitted }} day{{ adm.days_admitted|pluralize }}</span></td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="py-8 text-center text-slate-400">No current admissions</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

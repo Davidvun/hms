@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Payments{% endblock %}
+{% block page_title %}Payments{% endblock %}
+{% block content %}
+<div class="card">
+  <table class="w-full text-sm">
+    <thead><tr class="text-left text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100">
+      <th class="pb-3 pr-4">Receipt</th><th class="pb-3 pr-4">Patient</th><th class="pb-3 pr-4">Type</th><th class="pb-3 pr-4">Total</th><th class="pb-3 pr-4">Pt. Pays</th><th class="pb-3 pr-4">Status</th><th class="pb-3">Actions</th>
+    </tr></thead>
+    <tbody>
+      {% for p in payments %}
+      <tr class="table-row">
+        <td class="py-3 pr-4 font-mono text-xs text-blue-600">{{ p.receipt_number }}</td>
+        <td class="py-3 pr-4 font-medium text-slate-800">{{ p.visit.patient.full_name }}</td>
+        <td class="py-3 pr-4 text-slate-500">{{ p.get_payment_type_display }}</td>
+        <td class="py-3 pr-4 font-mono">{{ p.total_amount|floatformat:0 }}</td>
+        <td class="py-3 pr-4 font-mono font-medium text-blue-700">{{ p.patient_pays|floatformat:0 }}</td>
+        <td class="py-3 pr-4"><span class="badge {% if p.status == 'paid' %}badge-green{% elif p.status == 'pending' %}badge-yellow{% else %}badge-gray{% endif %}">{{ p.get_status_display }}</span></td>
+        <td class="py-3">
+          <div class="flex gap-2">
+            <a href="{% url 'payment_receipt' pk=p.pk %}" class="btn-secondary text-xs py-1.5">Receipt</a>
+            {% if p.status == 'pending' %}<a href="{% url 'payment_confirm' pk=p.pk %}" class="btn-success text-xs py-1.5">Confirm</a>{% endif %}
+          </div>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="7" class="py-8 text-center text-slate-400">No payments found</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

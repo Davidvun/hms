@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Change Requests{% endblock %}
+{% block page_title %}Change Requests{% endblock %}
+{% block page_subtitle %}Review and approve edit/delete requests{% endblock %}
+{% block content %}
+<div class="flex gap-2 mb-6">
+  <a href="?status=pending" class="{% if status_filter == 'pending' %}btn-primary{% else %}btn-secondary{% endif %}">
+    Pending {% if pending_count %}<span class="bg-white text-blue-700 rounded-full text-xs px-1.5 ml-1">{{ pending_count }}</span>{% endif %}
+  </a>
+  <a href="?status=approved" class="{% if status_filter == 'approved' %}btn-primary{% else %}btn-secondary{% endif %}">Approved</a>
+  <a href="?status=rejected" class="{% if status_filter == 'rejected' %}btn-primary{% else %}btn-secondary{% endif %}">Rejected</a>
+</div>
+<div class="card">
+  <table class="w-full text-sm">
+    <thead><tr class="text-left text-xs font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-100">
+      <th class="pb-3 pr-4">Type</th><th class="pb-3 pr-4">Model</th><th class="pb-3 pr-4">Requested By</th><th class="pb-3 pr-4">Reason</th><th class="pb-3 pr-4">Date</th><th class="pb-3">Action</th>
+    </tr></thead>
+    <tbody>
+      {% for cr in requests %}
+      <tr class="table-row">
+        <td class="py-3 pr-4"><span class="badge {% if cr.request_type == 'delete' %}badge-red{% else %}badge-yellow{% endif %}">{{ cr.request_type|upper }}</span></td>
+        <td class="py-3 pr-4 font-medium text-slate-800">{{ cr.content_type.model|capfirst }} #{{ cr.object_id }}</td>
+        <td class="py-3 pr-4 text-slate-600">{{ cr.requested_by.get_full_name }}</td>
+        <td class="py-3 pr-4 text-slate-500 max-w-xs truncate">{{ cr.reason }}</td>
+        <td class="py-3 pr-4 text-slate-500 text-xs">{{ cr.requested_at|date:"M d, Y H:i" }}</td>
+        <td class="py-3">
+          {% if cr.status == 'pending' %}
+          <a href="{% url 'change_request_review' pk=cr.pk %}" class="btn-primary text-xs py-1.5">Review</a>
+          {% else %}
+          <span class="badge {% if cr.status == 'approved' %}badge-green{% else %}badge-red{% endif %}">{{ cr.status|capfirst }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="py-8 text-center text-slate-400">No {{ status_filter }} requests</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

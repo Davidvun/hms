@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Visit Detail{% endblock %}
+{% block page_title %}Visit Details{% endblock %}
+{% block page_subtitle %}{{ visit.patient.full_name }} — {{ visit.patient.patient_id }}{% endblock %}
+{% block content %}
+<div class="grid grid-cols-3 gap-6">
+  <div class="col-span-1 space-y-4">
+    <div class="card">
+      <h3 class="font-semibold text-slate-800 mb-3">Visit Info</h3>
+      <dl class="space-y-2 text-sm">
+        <div class="flex justify-between"><dt class="text-slate-500">Status</dt><dd><span class="badge {% if visit.status == 'pending' %}badge-yellow{% elif visit.status == 'in_progress' %}badge-blue{% else %}badge-green{% endif %}">{{ visit.get_status_display }}</span></dd></div>
+        <div class="flex justify-between"><dt class="text-slate-500">Patient</dt><dd class="font-medium text-slate-800">{{ visit.patient.full_name }}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-500">Doctor</dt><dd class="font-medium text-slate-800">Dr. {{ visit.doctor.get_full_name }}</dd></div>
+        <div class="flex justify-between"><dt class="text-slate-500">Created</dt><dd class="text-slate-600">{{ visit.created_at|date:"M d, Y" }}</dd></div>
+      </dl>
+    </div>
+    {% if user.role == 'nurse' or user.role == 'admin' %}
+    <div class="card">
+      <h3 class="font-semibold text-slate-700 mb-3 text-sm">Nurse Actions</h3>
+      {% if not triage %}
+      <a href="{% url 'triage_create' visit_pk=visit.pk %}" class="btn-primary w-full justify-center">Record Triage</a>
+      {% else %}
+      <div class="badge badge-green w-full justify-center py-2">Triage Completed</div>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if user.role == 'doctor' or user.role == 'admin' %}
+    <div class="card">
+      <h3 class="font-semibold text-slate-700 mb-3 text-sm">Doctor Actions</h3>
+      <div class="space-y-2">
+        {% if not consultation %}
+        <a href="{% url 'consultation_create' visit_pk=visit.pk %}" class="btn-primary w-full justify-center">Add Consultation</a>
+        {% else %}
+        <a href="{% url 'consultation_edit' visit_pk=visit.pk %}" class="btn-secondary w-full justify-center">Edit Consultation</a>
+        {% endif %}
+        <a href="{% url 'lab_request_create' visit_pk=visit.pk %}" class="btn-secondary w-full justify-center">Request Lab Test</a>
+        {% if not visit.admission %}
+        <a href="{% url 'admission_create' visit_pk=visit.pk %}" class="btn-secondary w-full justify-center">Admit Patient</a>
+        {% else %}
+        <a href="{% url 'patient_discharge' visit_pk=visit.pk %}" class="btn-danger w-full justify-center">Discharge</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% if user.role == 'accountant' or user.role == 'admin' %}
+    <div class="card">
+      <h3 class="font-semibold text-slate-700 mb-3 text-sm">Billing</h3>
+      <a href="{% url 'payment_create' visit_pk=visit.pk %}" class="btn-primary w-full justify-center">Create Payment</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-span-2 space-y-4">
+    <!-- Triage -->
+    {% if triage %}
+    <div class="card">
+      <h3 class="font-semibold text-slate-800 mb-3 flex items-center gap-2"><span class="w-2 h-2 bg-emerald-500 rounded-full"></span>Triage</h3>
+      <div class="grid grid-cols-3 gap-3 text-sm">
+        {% if triage.temperature %}<div class="bg-slate-50 rounded-lg p-3"><div class="text-slate-500 text-xs">Temperature</div><div class="font-semibold text-slate-800">{{ triage.temperature }}°C</div></div>{% endif %}
+        {% if triage.blood_pressure %}<div class="bg-slate-50 rounded-lg p-3"><div class="text-slate-500 text-xs">Blood Pressure</div><div class="font-semibold text-slate-800">{{ triage.blood_pressure }}</div></div>{% endif %}
+        {% if triage.pulse_rate %}<div class="bg-slate-50 rounded-lg p-3"><div class="text-slate-500 text-xs">Pulse Rate</div><div class="font-semibold text-slate-800">{{ triage.pulse_rate }} bpm</div></div>{% endif %}
+        {% if triage.weight %}<div class="bg-slate-50 rounded-lg p-3"><div class="text-slate-500 text-xs">Weight</div><div class="font-semibold text-slate-800">{{ triage.weight }} kg</div></div>{% endif %}
+        {% if triage.height %}<div class="bg-slate-50 rounded-lg p-3"><div class="text-slate-500 text-xs">Height</div><div class="font-semibold text-slate-800">{{ triage.height }} cm</div></div>{% endif %}
+        {% if triage.oxygen_saturation %}<div class="bg-slate-50 rounded-lg p-3"><div class="text-slate-500 text-xs">O₂ Saturation</div><div class="font-semibold text-slate-800">{{ triage.oxygen_saturation }}%</div></div>{% endif %}
+      </div>
+      <div class="mt-3 border-t border-slate-100 pt-3">
+        <div class="text-xs text-slate-500 mb-1">Chief Complaint</div>
+        <div class="text-sm text-slate-800">{{ triage.chief_complaint }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Consultation -->
+    {% if consultation %}
+    <div class="card">
+      <h3 class="font-semibold text-slate-800 mb-3 flex items-center gap-2"><span class="w-2 h-2 bg-blue-500 rounded-full"></span>Consultation — Dr. {{ consultation.doctor.get_full_name }}</h3>
+      <dl class="space-y-3 text-sm">
+        <div><dt class="text-xs text-slate-500 mb-0.5">Diagnosis</dt><dd class="text-slate-800 bg-slate-50 rounded-lg p-3">{{ consultation.diagnosis }}</dd></div>
+        <div><dt class="text-xs text-slate-500 mb-0.5">Treatment Plan</dt><dd class="text-slate-800 bg-slate-50 rounded-lg p-3">{{ consultation.treatment_plan }}</dd></div>
+        {% if consultation.prescription %}<div><dt class="text-xs text-slate-500 mb-0.5">Prescription</dt><dd class="text-slate-800 bg-slate-50 rounded-lg p-3 font-mono text-xs">{{ consultation.prescription }}</dd></div>{% endif %}
+      </dl>
+    </div>
+    {% endif %}
+
+    <!-- Lab Requests -->
+    {% if lab_requests %}
+    <div class="card">
+      <h3 class="font-semibold text-slate-800 mb-3 flex items-center gap-2"><span class="w-2 h-2 bg-violet-500 rounded-full"></span>Lab Requests</h3>
+      <div class="space-y-2">
+        {% for lab in lab_requests %}
+        <div class="flex items-center justify-between border border-slate-200 rounded-lg p-3">
+          <div>
+            <div class="font-medium text-slate-800 text-sm">{{ lab.test_name }}</div>
+            <div class="text-xs text-slate-500">{{ lab.get_urgency_display }}</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="badge {% if lab.status == 'completed' %}badge-green{% elif lab.status == 'in_progress' %}badge-blue{% else %}badge-yellow{% endif %}">{{ lab.get_status_display }}</span>
+            {% if lab.result %}
+            <div class="text-xs text-slate-500 max-w-xs truncate">{{ lab.result.result_text|truncatechars:60 }}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

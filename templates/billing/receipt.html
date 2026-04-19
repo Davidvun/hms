@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Receipt {{ payment.receipt_number }}{% endblock %}
+{% block page_title %}Payment Receipt{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+<div class="card border-2 {% if payment.status == 'paid' %}border-emerald-200{% else %}border-amber-200{% endif %}">
+  <!-- Header -->
+  <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+      </div>
+      <div><div class="font-bold text-slate-800">MediCore HMS</div><div class="text-xs text-slate-500">Official Receipt</div></div>
+    </div>
+    <div class="text-right">
+      <div class="font-mono font-bold text-slate-800">{{ payment.receipt_number }}</div>
+      <div class="text-xs text-slate-500">{{ payment.created_at|date:"M d, Y H:i" }}</div>
+    </div>
+  </div>
+
+  <!-- Patient Info -->
+  <div class="grid grid-cols-2 gap-4 mb-4 text-sm">
+    <div><div class="text-slate-500 text-xs mb-0.5">Patient</div><div class="font-semibold text-slate-800">{{ payment.visit.patient.full_name }}</div></div>
+    <div><div class="text-slate-500 text-xs mb-0.5">Patient ID</div><div class="font-mono text-blue-600">{{ payment.visit.patient.patient_id }}</div></div>
+    <div><div class="text-slate-500 text-xs mb-0.5">Payment Type</div><div class="font-medium text-slate-800">{{ payment.get_payment_type_display }}</div></div>
+    <div><div class="text-slate-500 text-xs mb-0.5">Method</div><div class="font-medium text-slate-800">{{ payment.get_payment_method_display }}</div></div>
+  </div>
+
+  <!-- Amounts -->
+  <div class="bg-slate-50 rounded-xl p-4 space-y-2 text-sm mb-4">
+    <div class="flex justify-between"><span class="text-slate-600">Total Amount</span><span class="font-mono font-medium text-slate-800">{{ payment.total_amount|floatformat:0 }} RWF</span></div>
+    {% if payment.visit.patient.insurance %}
+    <div class="flex justify-between text-emerald-700"><span>Insurance Covers ({{ payment.visit.patient.insurance.name }})</span><span class="font-mono">- {{ payment.insurance_covered|floatformat:0 }} RWF</span></div>
+    {% endif %}
+    <div class="flex justify-between pt-2 border-t border-slate-200 font-bold text-lg">
+      <span class="text-slate-800">Patient Pays</span>
+      <span class="text-blue-700 font-mono">{{ payment.patient_pays|floatformat:0 }} RWF</span>
+    </div>
+    {% if payment.status == 'paid' %}
+    <div class="flex justify-between text-emerald-700 font-medium"><span>Amount Paid</span><span class="font-mono">{{ payment.amount_paid|floatformat:0 }} RWF</span></div>
+    {% endif %}
+  </div>
+
+  <div class="flex items-center justify-between">
+    <span class="badge {% if payment.status == 'paid' %}badge-green{% elif payment.status == 'pending' %}badge-yellow{% else %}badge-gray{% endif %} text-sm py-1 px-3">{{ payment.get_status_display }}</span>
+    {% if payment.status == 'pending' and user.role in 'accountant,admin' %}
+    <a href="{% url 'payment_confirm' pk=payment.pk %}" class="btn-success">Confirm Payment</a>
+    {% endif %}
+  </div>
+</div>
+<div class="text-center mt-4">
+  <button onclick="window.print()" class="btn-secondary">Print Receipt</button>
+  <a href="{% url 'payment_list' %}" class="btn-secondary ml-2">Back to Payments</a>
+</div>
+</div>
+{% endblock %}
